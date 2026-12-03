@@ -1,5 +1,11 @@
+<!-- 
+Name: Paxton Robertson
+Desc: True or False Trivia Game
+-->
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,6 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/axios@1.13.2/dist/axios.min.js"></script>
 </head>
+
 <body>
   <main class="app">
     <header class="header">
@@ -30,6 +37,62 @@
 
   <script>
 
+    async function checkStorageElsePullQuestions() {
+
+      if (localStorage.getItem("questions")) {
+        // calls function if questions already exist in local storage
+        loadQuestion();
+
+      } else {
+        //  retrieve questions from API and destructures the results so we can grab the data
+        const { data } = await axios.get("https://opentdb.com/api.php?amount=10&type=boolean");
+        //const questions = response.data.results;
+        localStorage.setItem("questions", JSON.stringify(data.results));
+      }
+    }
+
+    checkStorageElsePullQuestions()
+
+    function loadQuestion() {
+      //loads questions array into a variable 
+      const questions = JSON.parse(localStorage.getItem("questions"));
+
+      // pulls the question and correct answer to use on webpage and session storage
+      const { question, correct_answer } = questions.pop();
+
+      // stores answer so we can check button clicked by user against it
+      sessionStorage.setItem("correct answer", correct_answer);
+
+      // removes the local storage key if there are no questions left, else returns remaining questions as string
+      if (questions.length <= 0) {
+        localStorage.removeItem("questions");
+        checkStorageElsePullQuestions(); // calls API function to replace local storage with new questions
+      } else {
+        localStorage.setItem("questions", JSON.stringify(questions));
+      }
+
+      // sets Question placeholder textContent to the random question
+      $(".question").html(question);
+
+    }
+
+    function checkAnswer(e) {
+      // events brings the text of button (True or False) to check against the correct answer
+      if (e.target.innerText === sessionStorage.getItem("correct answer")) {
+        alert("Correct");
+        loadQuestion() // calls to load new question if user answers correctly
+      } else {
+        alert("Try Again")
+      }
+    }
+
+    // adds a click event to each button using jQuery
+    $("#trueBtn").click(checkAnswer);
+    $("#falseBtn").click(checkAnswer);
+
+
+
   </script>
 </body>
+
 </html>
